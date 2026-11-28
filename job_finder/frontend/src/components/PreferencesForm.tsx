@@ -15,7 +15,7 @@ type Props = {
 }
 
 const LEVEL_LABELS: Record<string, string> = {
-  junior: 'Junior', 'not stated': 'Level not stated', senior: 'Senior',
+  junior: 'Junior', 'not stated': 'Level not stated (recommended)', senior: 'Senior',
 }
 const AGES = [{ days: 7, label: '7 days' }, { days: 14, label: '14 days' },
   { days: 30, label: '30 days' }, { days: 60, label: '60 days' }, { days: 0, label: 'any age' }]
@@ -51,7 +51,12 @@ export function PreferencesForm({ answer, onSaved, saveLabel = 'Save preferences
       <h3>Where you live <InfoTip>Distances to jobs are measured from this place.</InfoTip></h3>
       <HomePicker home={draft.home} onChoose={(home) => change({ home })} />
 
-      <h3>Levels to show</h3>
+      <h3>
+        Levels to show{' '}
+        <InfoTip>Few postings name a level in their title: most of the ones that aren't senior
+          say nothing. Leaving out "Level not stated" hides them, including many that suit you.
+          To narrow the list, use the years of experience below instead.</InfoTip>
+      </h3>
       <CheckboxList selected={draft.levels} onChange={(levels) => change({ levels })}
         options={answer.levels.map((level) => ({ value: level, label: LEVEL_LABELS[level] ?? level }))} />
 

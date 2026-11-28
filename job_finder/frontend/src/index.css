@@ -449,6 +449,34 @@ td a.apply-chip:hover { background: var(--accent-fill); border-color: var(--acce
 }
 .icon-button[data-tip]:hover::after, .icon-button[data-tip]:focus-visible::after { opacity: 1; }
 .progress { color: var(--muted); }
+/* An update running: a blue pill with a spinner, easy to notice. */
+.progress.running {
+  display: inline-flex; align-items: center; gap: 7px; padding: 4px 12px;
+  border: 1px solid var(--accent-line); border-radius: var(--pill);
+  background: var(--accent-soft); color: var(--accent); font-weight: 600; font-size: var(--text-small);
+}
+
+/* No positions at all yet (the first download): a card where the table goes. */
+.no-jobs {
+  margin: 18px 0; padding: 44px 24px; text-align: center;
+  border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface);
+  animation: fade-in 0.3s ease-out;
+}
+.no-jobs h2 { margin: 10px 0 6px; font-size: var(--text-title); }
+.no-jobs p { margin: 6px 0; }
+.no-jobs .button { margin-top: 10px; }
+.no-jobs-icon { color: var(--accent); }
+.progress-bar {
+  position: relative; overflow: hidden; width: min(360px, 100%); height: 6px; margin: 14px auto;
+  border-radius: var(--pill); background: var(--border);
+}
+.progress-bar span {
+  position: absolute; inset: 0 auto 0 0; border-radius: inherit; background: var(--accent-fill);
+  transition: width 0.4s ease-out;
+}
+/* How much is left isn't known yet: a stripe moves across instead. */
+.progress-bar.unknown span { width: 35%; animation: progress-stripe 1.3s ease-in-out infinite; }
+@keyframes progress-stripe { from { left: -35%; } to { left: 100%; } }
 .button.secondary { background: var(--surface); color: var(--accent); border: 1px solid var(--border); }
 
 /* ---- Tick-box filter lists ---- */

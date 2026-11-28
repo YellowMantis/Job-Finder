@@ -12,6 +12,7 @@ import { ConnectionsSettings } from './components/ConnectionsSettings'
 import { CvDropZone } from './components/CvDropZone'
 import { CvList } from './components/CvList'
 import { FilterBar } from './components/FilterBar'
+import { NoJobsYet } from './components/NoJobsYet'
 import { HiddenJobs } from './components/HiddenJobs'
 import { JobPanel } from './components/JobPanel'
 import { JobsTable } from './components/JobsTable'
@@ -400,7 +401,11 @@ function App() {
         {status.setup_needed && <ThemeSwitch initial={status.theme} />}
         {!status.setup_needed && <div className="actions">
           {update.progress?.running ? (
-            <span className="progress">
+            <span className="progress running" role="status">
+              <svg className="spin" width="13" height="13" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true">
+                <path d="M21 12a9 9 0 1 1-6.2-8.56" />
+              </svg>
               {update.progress.stage}
               {update.progress.total ? ` ${update.progress.done} of ${update.progress.total}…` : '…'}
             </span>
@@ -509,11 +514,13 @@ function App() {
           <button className={`tab${tab === 'hidden' ? ' active' : ''}`} onClick={() => setTab('hidden')}>
             Hidden <span className="count"><RollingNumber value={hiddenCount} /></span>
           </button>
-          {tab === 'jobs' && status.cv && <ScoreSummary jobs={shown} />}
+          {tab === 'jobs' && status.cv && jobs.length > 0 && <ScoreSummary jobs={shown} />}
           <TabIndicator active={tab} />
         </nav>
 
-        {tab === 'jobs' ? (
+        {tab === 'jobs' && jobs.length === 0 ? (
+          <NoJobsYet progress={update.progress} onUpdate={() => { startUpdate().catch(() => {}) }} />
+        ) : tab === 'jobs' ? (
           <>
             <FilterBar jobs={yourJobs} filters={filters} onChange={setFilters} onReset={resetFilters} />
             <JobsTable jobs={shown} run={run} running={fit.progress?.running ?? false}
