@@ -92,7 +92,7 @@ export function SetupWizard(props: Props) {
           <div className="big-choices">
             <button className="big-choice" onClick={useClaudeCode}>
               <strong>Claude Code</strong>
-              <span>If you have it. Uses your Claude plan.</span>
+              <span>If you have it and are signed in. Uses your Claude plan.</span>
             </button>
             <button className="big-choice" onClick={() => setStep(1)}>
               <strong>Not now</strong>

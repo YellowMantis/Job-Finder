@@ -70,6 +70,17 @@ def test_claude_code_error_is_explained(monkeypatch):
         claude_code.ClaudeCode().ask("", "", {})
 
 
+@pytest.mark.parametrize("reply", [
+    {"returncode": 1, "stderr": "Not logged in · Please run /login"},
+    {"stdout": json.dumps({"is_error": True, "result": "Invalid API key · Please run /login"})},
+])
+def test_claude_code_not_signed_in_says_how_to_sign_in(monkeypatch, reply):
+    run_claude_replying(monkeypatch, **reply)
+    with pytest.raises(ProviderError, match="not signed in") as raised:
+        claude_code.ClaudeCode().ask("", "", {})
+    assert "/login" not in str(raised.value)   # the plain explanation, not the raw message
+
+
 # ---- Ollama ------------------------------------------------------------------------
 
 def test_ollama_lists_installed_models(monkeypatch):

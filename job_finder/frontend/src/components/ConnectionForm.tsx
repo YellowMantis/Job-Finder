@@ -135,7 +135,8 @@ export function ConnectionForm(props: Props) {
             {busy === 'look' ? 'Looking…' : 'Check this PC for Claude Code'}
           </button>
           {found && (found.claude
-            ? <span className="good">✓ Claude Code is installed.</span>
+            ? <span className="good">✓ Claude Code is installed. It also needs to be signed in
+              to your Claude account: saving checks that.</span>
             : <span className="error-text">Not found. Install Claude Code and sign in first.</span>)}
           <p className="muted small">The check only looks for the program on this computer and
             sends nothing anywhere.</p>

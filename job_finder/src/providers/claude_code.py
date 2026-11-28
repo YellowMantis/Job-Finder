@@ -32,6 +32,20 @@ def find_claude():
     return str(candidates[-1]) if candidates else None
 
 
+SIGN_IN_HINT = ("Claude Code is installed but not signed in. Open it once and sign in with "
+                "your Claude account (in a terminal type claude, or open the Claude panel in "
+                "VS Code), then try again.")
+
+
+def explained(problem):
+    """Claude Code's own error, or a plain explanation when it just needs a sign-in."""
+    text = outside_text(problem, 300)
+    lowered = text.lower()
+    if "login" in lowered or "logged in" in lowered or "api key" in lowered:
+        return SIGN_IN_HINT
+    return text
+
+
 class ClaudeCode(Provider):
     id = "claude"
     label = "Claude, through Claude Code"
@@ -64,11 +78,16 @@ class ClaudeCode(Provider):
                                       encoding="utf-8", timeout=900, cwd=empty_folder,
                                       creationflags=NO_WINDOW)
         if finished.returncode != 0:
-            raise ProviderError(f"Claude Code stopped with an error: {outside_text(finished.stderr, 300)}")
+            # A sign-in problem can show up on either output, depending on the version.
+            problem = explained(f"{finished.stderr} {finished.stdout}")
+            raise ProviderError(problem if problem == SIGN_IN_HINT
+                                else f"Claude Code stopped with an error: {problem}")
 
         reply = json.loads(finished.stdout)
         if reply.get("is_error"):
-            raise ProviderError(f"Claude Code reported an error: {outside_text(reply.get('result'), 300)}")
+            problem = explained(reply.get("result"))
+            raise ProviderError(problem if problem == SIGN_IN_HINT
+                                else f"Claude Code reported an error: {problem}")
 
         usage = reply.get("usage", {})
         models = reply.get("modelUsage", {})
