@@ -12,12 +12,12 @@ the second write could replace the first and lose it (a "lost update").
 """
 
 import json
-import os
 import threading
 from datetime import date
 
 from jobs import web_link
 from settings import DATA_DIR
+from saving import save_json
 
 APPLIED_PATH = DATA_DIR / "applied.json"
 _lock = threading.Lock()  # one change to the file at a time
@@ -28,11 +28,7 @@ def _read():
 
 
 def _write(data):
-    """All or nothing, like pipeline.write_json."""
-    DATA_DIR.mkdir(exist_ok=True)
-    temporary = APPLIED_PATH.with_name(APPLIED_PATH.name + ".saving")
-    temporary.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
-    os.replace(temporary, APPLIED_PATH)
+    save_json(APPLIED_PATH, data)
 
 
 def mark(url, title, company, apply_url, today=None):

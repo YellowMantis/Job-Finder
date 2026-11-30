@@ -761,6 +761,7 @@ one computer. A hosted service would need both.
 | File | Job | Main functions |
 |---|---|---|
 | `settings.py` | Fixed values: default distance and fields, level words, career sites, folder paths | – |
+| `saving.py` | Saves a data file all or nothing (a temporary file that takes the old one's place), trying again for up to two seconds when Windows refuses because the file is briefly open elsewhere | `save_json` |
 | `download.py` | Downloads and refreshes the techmap data: with Git when the computer has it, otherwise as a zip of which only the job and company data is unpacked | `download_data` |
 | `companies.py` | Reads company files, places cities on the map, measures distances | `load_companies`, `locate_cities`, `place_points`, `nearest_km` |
 | `jobs.py` | Reads the job lists and labels each job's level and industries | `load_listings`, `job_level`, `label_listings` |

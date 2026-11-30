@@ -10,11 +10,11 @@ Saved one change at a time, for the reason given in applied.py.
 """
 
 import json
-import os
 import threading
 from datetime import date
 
 from settings import DATA_DIR
+from saving import save_json
 
 HIDDEN_BY_YOU_PATH = DATA_DIR / "hidden_by_you.json"
 REASONS = ("closed", "not interested")
@@ -27,11 +27,7 @@ def _read():
 
 
 def _write(data):
-    """All or nothing, like pipeline.write_json."""
-    DATA_DIR.mkdir(exist_ok=True)
-    temporary = HIDDEN_BY_YOU_PATH.with_name(HIDDEN_BY_YOU_PATH.name + ".saving")
-    temporary.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
-    os.replace(temporary, HIDDEN_BY_YOU_PATH)
+    save_json(HIDDEN_BY_YOU_PATH, data)
 
 
 def hide(url, reason, today=None):

@@ -6,7 +6,6 @@ jobs_for_display()   combine the saved results into the rows the table shows,
 """
 
 import json
-import os
 import re
 import threading
 from concurrent.futures import ThreadPoolExecutor
@@ -26,6 +25,7 @@ import snapshot
 from preferences import hidden_reason, load_preferences
 from years import years_asked
 from settings import DATA_DIR, RETRY_MISSING_POSTINGS_AFTER_DAYS, SITES_AT_ONCE, TECHMAP_DIR
+from saving import save_json
 
 JOBS_PATH = DATA_DIR / "jobs.json"
 OLD_EXCLUDED_PATH = DATA_DIR / "excluded.json"  # no longer made; removed if found
@@ -40,13 +40,8 @@ def read_json(path, default):
 
 
 def write_json(path, data):
-    """Save all or nothing: the new contents go to a temporary file, which then
-    takes the old file's place in one step. If the app stops halfway (closing
-    the window ends it at once), the old file is still whole."""
-    DATA_DIR.mkdir(exist_ok=True)
-    temporary = path.with_name(path.name + ".saving")
-    temporary.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
-    os.replace(temporary, path)
+    """Save all or nothing (see saving.py)."""
+    save_json(path, data)
 
 
 def in_parallel(work, items, progress):

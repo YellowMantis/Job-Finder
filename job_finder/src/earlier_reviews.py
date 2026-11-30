@@ -13,10 +13,10 @@ Saved one change at a time, for the reason given in applied.py.
 """
 
 import json
-import os
 import threading
 
 from settings import DATA_DIR
+from saving import save_json
 
 EARLIER_REVIEWS_PATH = DATA_DIR / "earlier_reviews.json"
 MOST_PER_CV = 10  # per job and CV; older ones are dropped. Enough to compare several models
@@ -29,11 +29,7 @@ def _read():
 
 
 def _write(data):
-    """All or nothing, like pipeline.write_json."""
-    DATA_DIR.mkdir(exist_ok=True)
-    temporary = EARLIER_REVIEWS_PATH.with_name(EARLIER_REVIEWS_PATH.name + ".saving")
-    temporary.write_text(json.dumps(data, indent=1, ensure_ascii=False), encoding="utf-8")
-    os.replace(temporary, EARLIER_REVIEWS_PATH)
+    save_json(EARLIER_REVIEWS_PATH, data, indent=1)
 
 
 def keep(url, review):

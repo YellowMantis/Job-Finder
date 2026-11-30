@@ -16,10 +16,10 @@ Times are "2026-10-25T15:24:07" strings, which sort in time order.
 """
 
 import json
-import os
 from datetime import datetime, timedelta
 
 from settings import DATA_DIR
+from saving import save_json
 
 FIRST_SEEN_PATH = DATA_DIR / "first_seen.json"
 VISITS_PATH = DATA_DIR / "visits.json"
@@ -32,11 +32,7 @@ def _read(path, default):
 
 
 def _write(path, data):
-    """All or nothing, like pipeline.write_json."""
-    DATA_DIR.mkdir(exist_ok=True)
-    temporary = path.with_name(path.name + ".saving")
-    temporary.write_text(json.dumps(data, indent=1), encoding="utf-8")
-    os.replace(temporary, path)
+    save_json(path, data, indent=1)
 
 
 def _now(now):
