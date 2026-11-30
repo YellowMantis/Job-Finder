@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import { ApiError, api } from './api/client'
 import type {
   AppliedJob, BatchRecord, HideReason, ConnectionsAnswer, FitProgress, Job, JobsAnswer, Preferences, PreferencesAnswer,
@@ -24,6 +24,7 @@ import { SetupWizard } from './components/SetupWizard'
 import { UpdateBanner } from './components/UpdateBanner'
 import { ScoringPanel } from './components/ScoringPanel'
 import { useProgress } from './hooks/useProgress'
+import { useStableCallback } from './hooks/useStableCallback'
 import { confirmAction } from './logic/confirm'
 import {
   inYourFields, passesFilters, restoredFilters, sortJobs, startingFilters, type Filters, type Sort, type SortKey,
@@ -167,12 +168,17 @@ function App() {
   // The rows to show. useMemo redoes this only when the jobs, filters or
   // order change, not on every redraw (for example when the panel opens).
   // Only jobs in your fields (Settings): the filter bar offers nothing else.
+  // The table follows the filters a moment behind (useDeferredValue): a letter
+  // typed in the search box shows at once, and the table, which can be a
+  // thousand rows, catches up right after. Typing fast skips the tables in
+  // between, which nobody would see anyway.
   const yourFields = status?.default_fields.join('\n') ?? ''
   const yourJobs = useMemo(
     () => inYourFields(jobs, yourFields ? yourFields.split('\n') : []), [jobs, yourFields])
+  const tableFilters = useDeferredValue(filters)
   const shown = useMemo(
-    () => (filters ? sortJobs(yourJobs.filter((job) => passesFilters(job, filters)), sort) : []),
-    [yourJobs, filters, sort])
+    () => (tableFilters ? sortJobs(yourJobs.filter((job) => passesFilters(job, tableFilters)), sort) : []),
+    [yourJobs, tableFilters, sort])
 
   // Clicking the sorted column again reverses it; fit starts best first.
   function changeSort(key: SortKey) {
@@ -373,6 +379,11 @@ function App() {
     setOpenUrl(job.url)
     setLastOpened(job.url)
   }
+  // The table's handlers stay the same functions between redraws, so its rows
+  // redraw only when their own job changes (React.memo in JobsTable).
+  const onOpen = useStableCallback(openPanel)
+  const onApplied = useStableCallback(markApplied)
+  const onSort = useStableCallback(changeSort)
 
   if (error) return <main><p className="message error">{error}</p></main>
   if (status?.startup_problem) return <main><p className="message error">{status.startup_problem}</p></main>
@@ -524,8 +535,8 @@ function App() {
           <>
             <FilterBar jobs={yourJobs} filters={filters} onChange={setFilters} onReset={resetFilters} />
             <JobsTable jobs={shown} run={run} running={fit.progress?.running ?? false}
-              sort={sort} onSort={changeSort}
-              lastOpened={lastOpened} onOpen={openPanel} onApplied={markApplied} />
+              sort={sort} onSort={onSort}
+              lastOpened={lastOpened} onOpen={onOpen} onApplied={onApplied} />
           </>
         ) : tab === 'applied' ? (
           <AppliedJobs key={`${dataVersion}-${appliedVersion}`} onRemove={removeApplied} />

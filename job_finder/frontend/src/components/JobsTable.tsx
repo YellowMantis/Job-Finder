@@ -1,4 +1,4 @@
-import { useMemo, useRef, type MouseEvent } from 'react'
+import { memo, useMemo, useRef, type MouseEvent } from 'react'
 import type { Job } from '../api/types'
 import { useRowGlide } from '../hooks/useRowGlide'
 import {
@@ -34,8 +34,10 @@ const COLUMNS: { key: SortKey | null; label: string; centred?: boolean; hint?: s
 ]
 
 // The positions table. It only displays: the rows, the order and what happens
-// on a click all come from App, through the props above.
-export function JobsTable({ jobs, run, running, sort, onSort, lastOpened, onOpen, onApplied }: Props) {
+// on a click all come from App, through the props above. memo: the table, and
+// each row, redraws only when its own props change, not on every letter typed
+// in the search box or every tick of a progress counter elsewhere.
+export const JobsTable = memo(function JobsTable({ jobs, run, running, sort, onSort, lastOpened, onOpen, onApplied }: Props) {
   // Rows glide to their new place when new data (scores) re-orders the same
   // rows; a new sort or filter (a different `order` key) just redraws.
   const body = useRef<HTMLTableSectionElement>(null)
@@ -70,7 +72,7 @@ export function JobsTable({ jobs, run, running, sort, onSort, lastOpened, onOpen
       {jobs.length === 0 && <p className="empty">No positions match these filters.</p>}
     </div>
   )
-}
+})
 
 type RowProps = Pick<Props, 'onOpen' | 'onApplied'> & {
   job: Job
@@ -78,7 +80,7 @@ type RowProps = Pick<Props, 'onOpen' | 'onApplied'> & {
   scoring: 'waiting' | 'new' | null
 }
 
-function JobRow({ job, opened, scoring, onOpen, onApplied }: RowProps) {
+const JobRow = memo(function JobRow({ job, opened, scoring, onOpen, onApplied }: RowProps) {
   const mode = modeOf(job)
   // Clicks on the link and the tick box must not also open the side panel.
   const stop = (event: MouseEvent) => event.stopPropagation()
@@ -128,7 +130,7 @@ function JobRow({ job, opened, scoring, onOpen, onApplied }: RowProps) {
       </td>
     </tr>
   )
-}
+})
 
 // The Applied box: a real checkbox (keyboard and screen readers work as
 // usual), drawn by index.css: it fills green and its tick draws itself like a
