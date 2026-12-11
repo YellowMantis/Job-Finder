@@ -94,7 +94,7 @@ INDUSTRIES = {
     # train AI, annotate data or translate. Only "...services" phrases count:
     # companies making translation or labelling SOFTWARE are ordinary tech jobs.
     "ai-data": {
-        "label": "AI training data and language services (often freelance)",
+        "label": "AI training and language services",
         "phrases": ["ai training data", "training data services", "data annotation services",
                     "data labeling services", "data labelling services", "ai data services",
                     "translation services", "localization services", "localisation services",
