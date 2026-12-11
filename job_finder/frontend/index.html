@@ -8,6 +8,9 @@
   </head>
   <body>
     <div id="root"></div>
+    <!-- Shows what went wrong if the page fails to start. A plain script runs
+         before the page's code, which waits until the page is read. -->
+    <script src="/startup-check.js"></script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
