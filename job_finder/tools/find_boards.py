@@ -83,7 +83,7 @@ def _get(url, **options):
     _polite(url)
     try:
         return httpx.get(url, headers=HEADERS, follow_redirects=True, timeout=15, **options)
-    except (httpx.HTTPError, ValueError):
+    except (httpx.HTTPError, httpx.InvalidURL, ValueError):  # InvalidURL: e.g. a link too long
         return None
 
 

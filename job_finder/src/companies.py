@@ -25,14 +25,24 @@ def distance_km(lat1, lon1, lat2, lon2):
 
 def load_companies():
     """Read every active company file, with the job boards from boards.json
-    filled in (they take the place of techmap's, which may be out of date)."""
+    filled in (they take the place of techmap's, which may be out of date).
+
+    A boards.json entry with a "description" is a company techmap doesn't list
+    (a global company hiring in Israel, say): it is added as a company of its
+    own, and the description is what its industries are told from. Once
+    techmap lists it, techmap's record is used instead, so it never appears twice."""
     boards = json.loads(BOARDS_PATH.read_text(encoding="utf-8"))["companies"]
     companies = []
     for path in (TECHMAP_DIR / "companies").glob("*.json"):
         company = json.loads(path.read_text(encoding="utf-8"))
         if company.get("isActive"):
-            company.update(boards.get(company.get("name"), {}))
+            entry = boards.get(company.get("name"), {})
+            company.update({key: value for key, value in entry.items() if key != "description"})
             companies.append(company)
+    listed = {company.get("name") for company in companies}
+    for name, entry in boards.items():
+        if entry.get("description") and name not in listed:
+            companies.append({"name": name, "isActive": True, **entry})
     return companies
 
 

@@ -37,10 +37,39 @@ def test_a_known_board_replaces_an_out_of_date_one(tmp_path, monkeypatch):
     assert companies.load_companies()[0]["comeetId"] == "acme/NEW"
 
 
+def test_a_company_techmap_lacks_is_added_from_its_description(tmp_path, monkeypatch):
+    techmap_with(tmp_path, monkeypatch, [{"name": "Acme", "isActive": True}],
+                 {"Welo": {"leverId": "weloglobal", "description": "AI training data services"}})
+    loaded = {company["name"]: company for company in companies.load_companies()}
+    assert loaded["Welo"] == {"name": "Welo", "isActive": True, "leverId": "weloglobal",
+                              "description": "AI training data services"}
+
+
+def test_an_entry_without_a_description_adds_no_company(tmp_path, monkeypatch):
+    # Without a description it only corrects a techmap company's board: a name
+    # techmap doesn't have (say, after a rename) must not become a new company.
+    techmap_with(tmp_path, monkeypatch, [{"name": "Acme", "isActive": True}],
+                 {"Acme Old Name": {"leverId": "acme"}})
+    assert [company["name"] for company in companies.load_companies()] == ["Acme"]
+
+
+def test_techmap_wins_once_it_lists_the_added_company(tmp_path, monkeypatch):
+    # The same company is never loaded twice: techmap's record is used, with the board.
+    techmap_with(tmp_path, monkeypatch,
+                 [{"name": "Welo", "isActive": True, "description": "techmap's words"}],
+                 {"Welo": {"leverId": "weloglobal", "description": "our words"}})
+    loaded = companies.load_companies()
+    assert len(loaded) == 1 and loaded[0]["leverId"] == "weloglobal"
+    assert loaded[0]["description"] == "techmap's words"
+
+
 def test_the_shipped_boards_file_is_well_formed():
     boards = json.loads(companies.BOARDS_PATH.read_text(encoding="utf-8"))["companies"]
-    allowed = {"greenhouseId", "leverId", "ashbyId", "smartrecruitersId", "comeetId", "workdaySite"}
+    allowed = {"greenhouseId", "leverId", "ashbyId", "smartrecruitersId", "comeetId", "workdaySite",
+               "description"}
     assert boards and all(entry and set(entry) <= allowed for entry in boards.values())
+    # A company added by its description needs a board to read, or it adds nothing.
+    assert all(set(entry) - {"description"} for entry in boards.values())
     assert all(site.startswith("https://") and ".myworkdayjobs.com/wday/cxs/" in site
                for entry in boards.values() for key, site in entry.items() if key == "workdaySite")
 

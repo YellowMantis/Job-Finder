@@ -139,3 +139,33 @@ def test_an_ordinary_software_company_gets_no_label():
 def test_every_label_says_why():
     reasons = company_industries("Kendago", "a digital advertising agency")
     assert reasons["adtech"] == 'company description mentions "advertising"'
+
+
+# ---- AI training data and language services ------------------------------------
+# Companies that pay people (often freelance, often by the hour) to rate and
+# train AI, annotate data or translate. Shown by default; each user may hide them.
+
+@pytest.mark.parametrize("name, description", [
+    ("LingoTip", "LingoTip offers a wide range of translation services, from document "
+     "translations to website and software localization, with a unique specialization in "
+     "internet localization solutions."),
+    # Not in techmap: these descriptions are the ones boards.json gives them.
+    ("Welo Global", "AI training data and localization services, delivered largely by "
+     "freelance linguists and raters."),
+    ("RWS", "Language and AI training data services (TrainAI): translation, localization "
+     "and data annotation."),
+    ("Lionbridge", "Translation and localization services, and AI training data services."),
+])
+def test_ai_data_and_language_services(name, description):
+    assert "ai-data" in labels(name, description)
+
+
+@pytest.mark.parametrize("name, description", [
+    # Software products for translation: ordinary tech jobs.
+    ("Blend", "Blend (formerly known as OneHourTranslation) is a leading localization "
+     "orchestration company that aims to remove cross-border barriers for global businesses."),
+    ("Bablic", "Effortlessly integrate automated, professional translations for dynamic website "
+     "content, enabling seamless international expansion at a competitive price."),
+])
+def test_translation_software_is_not_ai_data_work(name, description):
+    assert "ai-data" not in labels(name, description)

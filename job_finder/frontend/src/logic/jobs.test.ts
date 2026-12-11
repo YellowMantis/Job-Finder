@@ -86,6 +86,7 @@ describe('values shown in the table', () => {
     expect(fieldLabel('quality')).toBe('Quality & Reliability')
     expect(fieldLabel('devops')).toBe('DevOps')
     expect(fieldLabel('procurement-operations')).toBe('Procurement & Operations')
+    expect(fieldLabel('ai-training')).toBe('AI Training & Rating')
     expect(fieldLabel('software')).toBe('Software')
     expect(ageLabelCapital(1)).toBe('Yesterday')
     expect(ageLabelCapital(0)).toBe('Today')

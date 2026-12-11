@@ -51,8 +51,29 @@ def web_link(url):
     return url if isinstance(url, str) and re.match(r"https?://", url, flags=re.IGNORECASE) else ""
 
 
+# Rating and training AI, annotating data, translating: work AI training and
+# language companies pay people for, often freelance. Checked before every
+# other field, so "Ads Quality Rater" isn't software testing and "AI Trainer"
+# isn't data science.
+AI_TRAINING_WORDS = ["rater", "raters", "evaluator", "evaluators", "ai trainer", "ai trainers",
+                     "data trainer", "annotator", "annotators", "linguist", "linguistic",
+                     "translator", "translation review", "ai data specialist", "native speaker",
+                     "native speakers", "prompt writer", "prompt evaluator", "prompt creation"]
+# "Computational Linguist" is NLP engineering.
+NOT_AI_TRAINING_WORDS = ["computational"]
+
+
+def ai_training_word(title):
+    """The word that makes a title AI training work, or None."""
+    if _contains_word(title, NOT_AI_TRAINING_WORDS):
+        return None
+    return _contains_word(title, AI_TRAINING_WORDS)
+
+
 def classify_title(title):
     """Guess a job's field from its title, or "other" if no field word appears."""
+    if ai_training_word(title):
+        return "ai-training"
     for field, words in FIELD_WORDS:
         if _contains_word(title, words):
             return field
@@ -101,12 +122,29 @@ def testing_or_quality(job):
     return "qa", "title doesn't name quality or reliability work"
 
 
+# Words that make a title a QA job whatever list the job came in: the shared
+# job list sometimes files one under another field ("Junior SW QA Engineer"
+# under support). Only these clear words: "verification" or "validation"
+# engineers in hardware really are hardware jobs.
+QA_TITLE_WORDS = ["qa", "sdet", "quality assurance"]
+
+
 def with_own_field(job):
-    """The job with the field this app shows: "qa" jobs split as above, with
-    the reason in "field_reason"; any other job as it is."""
-    if job.get("field") != "qa":
-        return job
+    """The job with the field this app shows: "qa" jobs, and jobs elsewhere
+    whose title says QA, split as above, with the reason in "field_reason";
+    AI training work listed under another field moves to its own; any other job as it is."""
+    listed = job.get("field")
+    word = ai_training_word(job["title"])
+    if word and listed != "ai-training":
+        return {**job, "field": "ai-training",
+                "field_reason": f'title contains "{word}" (the shared job list has it under {listed})'}
+    if listed != "qa":
+        word = _contains_word(job["title"], QA_TITLE_WORDS)
+        if not word:
+            return job
     field, reason = testing_or_quality(job)
+    if listed != "qa":
+        reason = f'title contains "{word}" (the shared job list has it under {listed}); {reason}'
     return {**job, "field": field, "field_reason": reason}
 
 

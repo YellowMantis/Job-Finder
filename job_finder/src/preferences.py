@@ -30,7 +30,7 @@ PREFERENCES_PATH = DATA_DIR / "preferences.json"
 LEVELS = ["junior", "not stated", "senior"]
 FIELDS = ["software", "frontend", "qa", "quality", "devops", "data-science", "security", "hardware",
           "product", "project-management", "design", "support", "business", "finance", "sales",
-          "marketing", "hr", "legal", "admin", "procurement-operations", "other"]
+          "marketing", "hr", "legal", "admin", "procurement-operations", "ai-training", "other"]
 
 # Made for someone looking for their first job: junior roles and roles that
 # don't state a level, first posted in the last 60 days. The date is the

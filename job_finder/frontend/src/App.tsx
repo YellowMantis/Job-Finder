@@ -386,7 +386,14 @@ function App() {
   const onSort = useStableCallback(changeSort)
 
   if (error) return <main><p className="message error">{error}</p></main>
-  if (status?.startup_problem) return <main><p className="message error">{status.startup_problem}</p></main>
+  // E.g. data saved by a newer version: this copy can't open it, so offer the
+  // newer version right here (the check for it may answer a few seconds late).
+  if (status?.startup_problem) return (
+    <main>
+      <p className="message error">{status.startup_problem}</p>
+      {status.update && <UpdateBanner current={status.version} update={status.update} />}
+    </main>
+  )
   if (!status || !filters) return <main><p className="muted">Loading…</p></main>
 
   return (

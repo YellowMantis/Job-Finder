@@ -78,6 +78,7 @@ export function ageLabel(days: number) {
 // The ids stay as they are everywhere else (filters, saved preferences).
 const FIELD_NAMES: Record<string, string> = {
   qa: 'Software Testing', quality: 'Quality & Reliability', devops: 'DevOps', hr: 'HR', 'procurement-operations': 'Procurement & Operations',
+  'ai-training': 'AI Training & Rating',
 }
 export const fieldLabel = (field: string) =>
   FIELD_NAMES[field] ?? field.split('-').map((word) => word.charAt(0).toUpperCase() + word.slice(1)).join(' ')

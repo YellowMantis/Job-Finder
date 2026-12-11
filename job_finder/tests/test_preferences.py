@@ -154,6 +154,44 @@ def test_field_from_title(title, field):
     assert classify_title(title) == field
 
 
+# Real titles from AI training and language companies (Welo, RWS, Lionbridge):
+# rating and training AI, annotating, translating. Not software testing, even
+# when the title says "quality", and not data science.
+@pytest.mark.parametrize("title", [
+    "Ads Quality Rater - Hebrew (Israel)",
+    "AI Trainers Network - Hebrew",
+    "Search Engine Evaluator - Hebrew (Israel)",
+    "AI Data Specialist - Hebrew",
+    "Hebrew AI Linguistic Annotator",
+    "Translation Review Specialist – Hebrew",
+    "Paid Online User Research Survey Hebrew Native Speakers",
+    "Project Epsilon - Hebrew Data Trainer",
+])
+def test_ai_training_work_has_its_own_field(title):
+    assert classify_title(title) == "ai-training"
+
+
+@pytest.mark.parametrize("title", [
+    "Computational Linguist",                          # NLP engineering
+    "Machine Learning Engineer, Model Evaluation",
+    "QA Automation Engineer",
+])
+def test_engineering_titles_are_not_ai_training_work(title):
+    assert classify_title(title) != "ai-training"
+
+
+def test_an_ai_training_title_in_another_list_moves_to_its_field():
+    # The shared job list files such jobs by its own categories.
+    job = with_own_field({"title": "Hebrew AI Trainer", "field": "data-science", "industry": ""})
+    assert job["field"] == "ai-training"
+    assert job["field_reason"] == ('title contains "ai trainer" '
+                                   '(the shared job list has it under data-science)')
+
+
+def test_ai_training_can_be_chosen():
+    assert check_preferences({**DEFAULTS, "fields": ["ai-training"], "home": HOME}) is None
+
+
 def test_product_and_project_management_can_be_chosen():
     # techmap has these two job lists; without them in the field list, their
     # jobs could never be shown.
@@ -190,6 +228,20 @@ def test_quality_at_a_defence_company_is_quality_work():
 def test_jobs_in_other_fields_are_left_as_they_are():
     job = {"title": "Quality Engineer", "field": "hardware", "industry": "Aerospace"}
     assert with_own_field(job) is job
+    job = {"title": "ASIC Verification Engineer", "field": "hardware", "industry": "Semiconductors"}
+    assert with_own_field(job) is job
+
+
+# Real titles the shared job list filed under another field.
+@pytest.mark.parametrize("title, listed, field", [
+    ("Junior SW QA Engineer (Continuous Integration team)", "support", "qa"),
+    ("Manual QA Engineer – Web & Mobile", "frontend", "qa"),
+    ("Production QA Controller", "finance", "quality"),  # QA of a factory's products
+])
+def test_a_title_saying_qa_moves_the_job_to_qa(title, listed, field):
+    job = with_own_field({"title": title, "field": listed, "industry": "Digital Media"})
+    assert job["field"] == field
+    assert listed in job["field_reason"]
 
 # ---- Checking preferences sent by the page ------------------------------------
 
