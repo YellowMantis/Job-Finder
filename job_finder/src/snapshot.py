@@ -11,6 +11,12 @@ What it holds: the labelled jobs with their positions, and which companies have
 job boards. Nothing personal (no CV, preferences or scores), and no posting
 texts: those are the employers' own words, so each app reads them itself.
 
+Remote jobs found on a job site (remote_jobs.py) are kept apart, under
+"remote_jobs", with their texts under "remote_postings": the site's terms allow
+passing them on, and it asks to be read rarely, so apps don't read it
+themselves. Apps from before they existed ignore these keys, which is right:
+those apps can't show the credit the site asks for.
+
 FORMAT is raised whenever the file's shape changes. An app that finds a newer
 format than it knows doesn't use it (it falls back to the full update) until
 the app itself is updated.
@@ -40,10 +46,16 @@ def company_boards(companies):
             for company in companies if any(company.get(key) for key in BOARD_KEYS)}
 
 
-def build(jobs, companies):
-    """The snapshot's contents, ready to write as compressed JSON."""
+def build(jobs, companies, postings=None):
+    """The snapshot's contents, ready to write as compressed JSON.
+    postings: {job link: posting}; only the remote jobs' are kept."""
+    remote = [job for job in jobs if job.get("via")]
     return {"format": FORMAT, "built": datetime.now(timezone.utc).isoformat(timespec="minutes"),
-            "jobs": jobs, "companies": company_boards(companies)}
+            "jobs": [job for job in jobs if not job.get("via")],
+            "companies": company_boards(companies),
+            "remote_jobs": remote,
+            "remote_postings": {job["url"]: (postings or {})[job["url"]] for job in remote
+                                if job["url"] in (postings or {})}}
 
 
 def write(contents, path):

@@ -16,13 +16,14 @@ from career_sites import Unreachable, _normalise, comeet_id, fetch_posting
 from companies import company_points, load_companies, locate_cities, nearest_km, place_points
 from download import download_data
 from hidden_by_you import HIDDEN_BY_YOU_PATH
-from job_boards import (FEED_KEYS, ashby_jobs, greenhouse_jobs, lever_jobs, merge_board_jobs,
-                        smartrecruiters_jobs)
+from job_boards import (FEED_KEYS, ashby_jobs, greenhouse_jobs, job_key, lever_jobs,
+                        merge_board_jobs, smartrecruiters_jobs)
 from jobs import label_listings, load_listings, web_link, with_own_field
 import hidden_by_you
 import new_jobs
 import snapshot
 from preferences import hidden_reason, load_preferences
+from remote_jobs import jobicy_pairs
 from years import years_asked
 from settings import DATA_DIR, RETRY_MISSING_POSTINGS_AFTER_DAYS, SITES_AT_ONCE, TECHMAP_DIR
 from saving import save_json
@@ -115,12 +116,32 @@ def collect_listings(progress):
         board_companies, progress) for pair in pairs]
     new_listings, board_postings = merge_board_jobs(listings, board_pairs)
 
+    # Remote jobs open to people in Israel (remote_jobs.py), with their texts.
+    progress.update(stage="Reading remote jobs", done=0, total=0)
+    remote = only_new(listings + new_listings, jobicy_pairs(), board_postings)
+
     # Every job is kept, labelled with its level and industries; your
     # preferences decide later what the table hides.
     progress.update(stage="Labelling jobs", done=0, total=0)
-    jobs = label_listings(listings + new_listings, companies,
+    jobs = label_listings(listings + new_listings + remote, companies,
                           read_json(TECHMAP_DIR / "categories.json", {}))
     return jobs, board_postings, companies
+
+
+def only_new(listings, pairs, postings):
+    """The listings among (listing, posting) pairs that aren't already in
+    listings (same company and title) nor earlier in pairs: a job the app
+    already has from the company's own board isn't shown twice. Their
+    postings are added to postings, by job link."""
+    known = {job_key(listing["company"], listing["title"]) for listing in listings}
+    new = []
+    for listing, posting in pairs:
+        key = job_key(listing["company"], listing["title"])
+        if key not in known:
+            known.add(key)
+            new.append(listing)
+            postings[listing["url"]] = posting
+    return new
 
 
 def fetch_texts(jobs, companies_by_name, progress, board_postings=None):
@@ -225,10 +246,15 @@ def update_from_snapshot(progress):
     progress.update(stage="Downloading the latest listings", done=0, total=0)
     shared = snapshot.download()
     if shared is not None:  # None: unchanged since last time
-        write_json(JOBS_PATH, shared["jobs"])
-        new_jobs.record_first_seen(shared["jobs"])
-        hidden_by_you.forget_gone({job["url"] for job in shared["jobs"]})
+        listed = shared["jobs"] + shared.get("remote_jobs", [])
+        write_json(JOBS_PATH, listed)
+        new_jobs.record_first_seen(listed)
+        hidden_by_you.forget_gone({job["url"] for job in listed})
         write_json(BOARDS_PATH, shared["companies"])
+        # The remote jobs' texts come with them (snapshot.build).
+        postings = read_json(POSTINGS_PATH, {})
+        postings.update(shared.get("remote_postings", {}))
+        write_json(POSTINGS_PATH, postings)
     jobs = read_json(JOBS_PATH, [])
     return _summary(jobs, fetch_texts(jobs, read_json(BOARDS_PATH, {}), progress))
 
@@ -319,7 +345,12 @@ def jobs_for_display(cv_id=None):
             industries.setdefault("defence", "the review of its job "
                                   f'"{defence_found[job["company"]]}" found it serves military customers')
         row = {**job, "has_text": posting is not None, "text": "", "location": "",
-               "apply_url": web_link(job["url"]), "fit": fit, "work_mode": "", "source": "",
+               "apply_url": web_link(job["url"]), "fit": fit,
+               # Remote jobs from a job site say "remote" themselves; others
+               # learn it from their posting text below.
+               "work_mode": job.get("work_mode", ""), "source": "",
+               # The job site a job was found on, to credit it ("Jobicy"); "" if none.
+               "via": job.get("via", ""),
                "industries": industries,
                # Distance from your home to where the job is. (Jobs saved before
                # positions were kept still carry a distance; it is used until
@@ -346,7 +377,7 @@ def jobs_for_display(cv_id=None):
                 row["distance_km"] = nearest_km(site_points, home)
             row["source"] = posting.get("source", "Workday")
             # Stated by the company itself (Comeet), so better than the AI's reading.
-            row["work_mode"] = posting.get("work_mode", "")
+            row["work_mode"] = posting.get("work_mode") or row["work_mode"]
             # Prefer the company's own apply page over the listing site.
             row["apply_url"] = web_link(posting["apply_url"]) or web_link(job["url"])
             # Some postings call the role junior in the text but not in the title.

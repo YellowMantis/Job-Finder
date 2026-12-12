@@ -22,6 +22,10 @@ export const placeSource = (job: Job) => job.location
   ? "From the company's own careers site."
   : "From the job listing. Listings often name the company's main office, so the job may be elsewhere."
 
+// Job sites whose jobs Veri shows, by name: each asks to be credited with a
+// link to it (remote_jobs.py).
+export const JOB_SITES: Record<string, string> = { Jobicy: 'https://jobicy.com' }
+
 // The job's posting is on LinkedIn (its link goes there, and no company page
 // was found for it). Veri doesn't read LinkedIn's pages, so the panel says so.
 export const onLinkedIn = (job: Job) => {

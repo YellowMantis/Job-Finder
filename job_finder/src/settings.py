@@ -113,3 +113,5 @@ DATA_DIR = _user_data_folder() if getattr(sys, "frozen", False) else JOB_FINDER_
 TECHMAP_URL = "https://github.com/mluggy/techmap.git"
 TECHMAP_DIR = DATA_DIR / "techmap"
 TECHMAP_CREDIT = "Data: techmap by Michael Lugassy, https://github.com/mluggy/techmap (ODbL)"
+# Remote jobs come from Jobicy's feed (remote_jobs.py), whose terms ask for a credit.
+CREDIT = TECHMAP_CREDIT + " · Remote jobs: Jobicy, https://jobicy.com"

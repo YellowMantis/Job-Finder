@@ -191,7 +191,8 @@ and the job of every file.
 ## Data and credit
 
 Job listings come from [techmap](https://github.com/mluggy/techmap) by Michael Lugassy,
-licensed under the Open Database License (ODbL). Posting texts are read from the employers'
+licensed under the Open Database License (ODbL). Remote jobs open to people in Israel come
+from [Jobicy](https://jobicy.com)'s public job feed. Posting texts are read from the employers'
 own career sites and the public job feeds of their hiring systems. The list of Israeli towns
 and villages used to choose your home (`job_finder/src/places_il.json`) comes from
 [GeoNames](https://www.geonames.org), licensed under

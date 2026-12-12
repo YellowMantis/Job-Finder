@@ -52,7 +52,7 @@ import cv_privacy  # noqa: E402
 from providers import ProviderError  # noqa: E402
 from providers.claude_code import find_claude  # noqa: E402
 from providers.ollama import installed_models  # noqa: E402
-from settings import DATA_DIR, RADIUS_KM, REFRESH_AFTER_HOURS, TECHMAP_CREDIT  # noqa: E402
+from settings import DATA_DIR, RADIUS_KM, REFRESH_AFTER_HOURS, CREDIT  # noqa: E402
 from version import VERSION  # noqa: E402
 
 # The built page (job_finder/frontend, after "npm run build").
@@ -160,7 +160,7 @@ def status():
     return jsonify({"cv": read_json(CV_INFO_PATH, None), "cvs": cv_library.listing(),
                     "cv_id": cv_id(), "jobs_updated": updated,
                     "home": (preferences["home"] or {}).get("name", ""), "default_max_km": RADIUS_KM,
-                    "default_fields": preferences["fields"], "credit": TECHMAP_CREDIT,
+                    "default_fields": preferences["fields"], "credit": CREDIT,
                     "scorer": scorer,
                     # First run: no preferences saved yet, so the page shows the setup.
                     "setup_needed": not PREFERENCES_PATH.exists(),

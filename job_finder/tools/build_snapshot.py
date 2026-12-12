@@ -32,8 +32,8 @@ class Progress(dict):
 def main():
     output = Path(sys.argv[1]) if len(sys.argv) > 1 else JOB_FINDER / "build" / "job-data.json.gz"
     output.parent.mkdir(parents=True, exist_ok=True)
-    jobs, _, companies = collect_listings(Progress(done=0, total=0))
-    snapshot.write(snapshot.build(jobs, companies), output)
+    jobs, postings, companies = collect_listings(Progress(done=0, total=0))
+    snapshot.write(snapshot.build(jobs, companies, postings), output)
     print(f"{len(jobs)} jobs, {output.stat().st_size / 1e6:.1f} MB: {output}")
 
 

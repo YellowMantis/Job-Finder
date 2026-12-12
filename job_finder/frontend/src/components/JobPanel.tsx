@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type CSSProperties } from 'react'
 import { api } from '../api/client'
 import type { Fit, HideReason, Job, Match } from '../api/types'
-import { ageInDays, ageLabel, distanceText, onLinkedIn, placeOf, webLink } from '../logic/jobs'
+import { JOB_SITES, ageInDays, ageLabel, distanceText, onLinkedIn, placeOf, webLink } from '../logic/jobs'
 import { postingBlocks } from '../logic/posting'
 import { FitScore } from './FitBadge'
 import { modelName } from '../logic/scoring'
@@ -73,11 +73,14 @@ export function JobPanel({ job, closing, onClose, onScore, scoring, onHide, onUs
       <p className="panel-meta">
         {/* <bdi>: a Hebrew city name keeps to itself, so "92 km" stays after it. */}
         <bdi>{job.company}</bdi> · <bdi>{placeOf(job)}</bdi> · {distanceText(job)} · updated {ageLabel(ageInDays(job))}
-        {job.source && ` · text from ${job.source}`}
+        {/* A job site's job: credited with a link to the site, as its terms ask. */}
+        {job.via ? (
+          <> · found on <a href={JOB_SITES[job.via]} target="_blank" rel="noopener noreferrer">{job.via}</a></>
+        ) : job.source && ` · text from ${job.source}`}
       </p>
       <div className="panel-actions">
         <a className="button" href={webLink(job.apply_url) ?? webLink(job.url)} target="_blank" rel="noopener noreferrer">
-          {linkedIn ? 'Open on LinkedIn ↗' : 'Open posting'}
+          {linkedIn ? 'Open on LinkedIn ↗' : job.via ? `Open on ${job.via} ↗` : 'Open posting'}
         </a>
         {/* The same mark as the table's Applied tick, without closing the panel. */}
         {job.applied ? (
