@@ -6,7 +6,7 @@ here are small made-up records shaped like techmap's.
 
 import pytest
 
-from jobs import classify_title, job_level, label_listings, web_link, with_own_field
+from jobs import classify_title, job_level, job_type, label_listings, web_link, with_own_field
 from preferences import DEFAULTS, check_preferences, hidden_reason
 
 
@@ -404,3 +404,40 @@ def test_a_job_with_several_offices_is_as_far_as_the_nearest():
 def test_only_web_links_are_kept(url, kept):
     # Links come from outside data, and a clicked one is handed to Windows.
     assert web_link(url) == (url if kept else "")
+
+
+def test_a_new_user_starts_with_ai_training_among_their_fields():
+    # Often freelance and remote work: findable without a visit to Settings.
+    assert "ai-training" in DEFAULTS["fields"]
+
+
+@pytest.mark.parametrize("stated, kind", [
+    ("Full-time", "full-time"), ("FullTime", "full-time"), ("Full - time", "full-time"),
+    ("Full Time Employee", "full-time"), ("Permanent (Shifts)", "full-time"),
+    ("Direct employment", "full-time"),
+    ("Part-time", "part-time"), ("PartTime", "part-time"),
+    ("Contract", "freelance"), ("Contractor", "freelance"), ("Freelance", "freelance"),
+    ("Hourly", "freelance"), ("Temporary Full-time", "freelance"),
+    ("Student", "student"), ("Internship", "student"),
+    ("", "not stated"), (None, "not stated"), ("Global", "not stated"), ("Relocation", "not stated"),
+    ("International", "not stated"),
+])
+def test_the_job_type_follows_what_the_posting_states(stated, kind):
+    assert job_type(stated) == kind
+
+
+@pytest.mark.parametrize("title, kind", [
+    ("NOC Engineer- Student Position", "student"), ("Data Analyst Intern", "student"),
+    ("Hebrew Linguist (Freelancer)", "freelance"), ("QA Engineer (Contract)", "freelance"),
+    ("Part-Time Bookkeeper", "part-time"),
+    # Words that only look like a job type.
+    ("Internal Tools Engineer", "not stated"), ("Contract Manager", "not stated"),
+    ("International Sales Lead", "not stated"),
+])
+def test_when_the_posting_doesnt_say_the_title_may(title, kind):
+    assert job_type("", title) == kind
+
+
+def test_a_title_that_says_it_comes_before_the_sites_general_type():
+    assert job_type("Full-time", "NOC Engineer - Student Position") == "student"
+    assert job_type("Contract", "QA Engineer") == "freelance"   # the title doesn't say

@@ -15,7 +15,9 @@ RADIUS_KM = 50
 
 # All job categories are downloaded. These are the fields a new user starts
 # with (preferences.py); posting texts are only fetched for the chosen fields.
-JOB_CATEGORIES = ["software", "frontend", "qa", "devops", "data-science"]
+# AI training (rating, labelling, linguist work) is often freelance and remote:
+# on by default so it can be found without a visit to Settings.
+JOB_CATEGORIES = ["software", "frontend", "qa", "devops", "data-science", "ai-training"]
 
 # --- How a job's level is recognised -----------------------------------------
 # These label jobs; your preferences (preferences.py) decide which levels show.

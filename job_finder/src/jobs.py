@@ -225,3 +225,33 @@ def label_listings(listings, companies, category_names):
     # your home, so they are worked out when the jobs are shown.)
     jobs.sort(key=lambda job: (job["level"] != "junior", job["company"]))
     return jobs
+
+
+# The kind of contract, as the Job type filter offers it, from the "employment
+# type" a job's own site states ("Full-time", "FullTime", "Contractor",
+# "Hourly"...). Checked in this order: "Temporary Full-time" is a contract.
+JOB_TYPE_PATTERNS = [
+    ("freelance", r"freelanc|contract|temporary|hourly|per hour"),
+    ("student", r"student|\bintern(ship)?s?\b"),
+    ("part-time", r"part"),
+    ("full-time", r"full|permanent|employee|employment|salaried"),
+]
+# Israeli titles often say it ("NOC Engineer - Student Position"), more exactly
+# than a site's general "Full-time", so a title that says it comes first.
+# Stricter here: whole words, and not a bare "contract", which in a title is
+# usually the work itself ("Contract Manager").
+TITLE_JOB_TYPE_PATTERNS = [
+    ("freelance", r"\bfreelancer?\b|\bcontractor\b|\(contract\)"),
+    ("student", r"\bstudents?\b|\bintern(ship)?s?\b"),
+    ("part-time", r"\bpart[- ]?time\b"),
+]
+
+
+def job_type(time_type, title=""):
+    """"freelance", "student", "part-time", "full-time", or "not stated": what
+    the title says, else what the job's site states (time_type)."""
+    for text, patterns in [(title, TITLE_JOB_TYPE_PATTERNS), (time_type, JOB_TYPE_PATTERNS)]:
+        for kind, pattern in patterns:
+            if re.search(pattern, (text or "").lower()):
+                return kind
+    return "not stated"

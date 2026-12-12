@@ -118,3 +118,8 @@ def test_a_remote_job_shows_no_distance_and_its_credit(tmp_path, monkeypatch):
     assert row["distance_km"] is None
     assert row["work_mode"] == "remote"   # known before its text is read
     assert row["via"] == "Jobicy"
+    assert row["job_type"] == "not stated"  # stated with the text, which isn't here yet
+
+    [(_, posting)] = jobicy_pairs([feed_job(jobType=["Contract"])])
+    monkeypatch.setattr(pipeline, "POSTINGS_PATH", save("postings.json", {job["url"]: posting}))
+    assert pipeline.jobs_for_display()[0]["job_type"] == "freelance"

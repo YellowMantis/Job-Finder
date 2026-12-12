@@ -16,14 +16,14 @@ function job(changes: Partial<Job> = {}): Job {
     field: 'software', industry: '', company_size: 'l', city: 'תל אביב-יפו', location: '',
     distance_km: 40, updated: '2026-10-10', data_level: '', level: 'not stated',
     level_reason: '', industries: {}, has_text: true, apply_url: '', source: '',
-    work_mode: '', via: '', fit: null, applied: null, years: null, first_seen: '', for_graduates: false,
+    work_mode: '', job_type: 'not stated', via: '', fit: null, applied: null, years: null, first_seen: '', for_graduates: false,
     hidden: null, hidden_by_you: false,
     ...changes,
   }
 }
 
 const noFilters: Filters = {
-  search: '', companies: [], fields: [], levels: [], modes: [], maxAgeDays: 0, minFit: 0,
+  search: '', companies: [], fields: [], levels: [], modes: [], types: [], maxAgeDays: 0, minFit: 0,
   maxYears: null, needText: false, maxKm: ANY_DISTANCE, hideApplied: false,
   flexibleAnywhere: false,
 }
@@ -137,6 +137,14 @@ describe('filters', () => {
     const reviewedRemote = job({ fit: { work_mode: 'remote' } as Job['fit'] })
     expect(modeLabel(reviewedRemote)).toBe('remote')
     expect(passesFilters(reviewedRemote, filters)).toBe(false)
+  })
+
+  it('filters by job type, e.g. only freelance work', () => {
+    const filters = { ...noFilters, types: ['freelance'] }
+    expect(passesFilters(job({ job_type: 'freelance' }), filters)).toBe(true)
+    expect(passesFilters(job({ job_type: 'full-time' }), filters)).toBe(false)
+    expect(passesFilters(job(), filters)).toBe(false) // text not read yet: "not stated"
+    expect(passesFilters(job({ job_type: 'full-time' }), noFilters)).toBe(true) // none chosen: all
   })
 })
 

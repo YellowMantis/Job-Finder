@@ -18,7 +18,7 @@ from download import download_data
 from hidden_by_you import HIDDEN_BY_YOU_PATH
 from job_boards import (FEED_KEYS, ashby_jobs, greenhouse_jobs, job_key, lever_jobs,
                         merge_board_jobs, smartrecruiters_jobs)
-from jobs import label_listings, load_listings, web_link, with_own_field
+from jobs import job_type, label_listings, load_listings, web_link, with_own_field
 import hidden_by_you
 import new_jobs
 import snapshot
@@ -351,6 +351,9 @@ def jobs_for_display(cv_id=None):
                "work_mode": job.get("work_mode", ""), "source": "",
                # The job site a job was found on, to credit it ("Jobicy"); "" if none.
                "via": job.get("via", ""),
+               # Full-time, freelance...: from the title, and from the
+               # posting's stated type once its text is here (below).
+               "job_type": job_type("", job["title"]),
                "industries": industries,
                # Distance from your home to where the job is. (Jobs saved before
                # positions were kept still carry a distance; it is used until
@@ -378,6 +381,7 @@ def jobs_for_display(cv_id=None):
             row["source"] = posting.get("source", "Workday")
             # Stated by the company itself (Comeet), so better than the AI's reading.
             row["work_mode"] = posting.get("work_mode") or row["work_mode"]
+            row["job_type"] = job_type(posting.get("time_type"), job["title"])
             # Prefer the company's own apply page over the listing site.
             row["apply_url"] = web_link(posting["apply_url"]) or web_link(job["url"])
             # Some postings call the role junior in the text but not in the title.

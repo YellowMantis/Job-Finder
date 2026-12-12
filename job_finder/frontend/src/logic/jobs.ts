@@ -122,6 +122,7 @@ export type Filters = {
   fields: string[]
   levels: string[] // level labels, as levelLabel gives them
   modes: string[] // work modes, as modeLabel gives them
+  types: string[] // job types, as job.job_type gives them
   maxAgeDays: number // 0 means any age
   minFit: number // 0: any job; SCORED_ONLY: every scored job; 20, 40...: scored at least that
   maxYears: number | null // null means any; postings that don't say always pass
@@ -144,7 +145,7 @@ const fitPasses = (job: Job, minFit: number) => {
 
 // The filters to start from: your fields ticked, the default distance.
 export const startingFilters = (fields: string[], maxKm: number): Filters => ({
-  search: '', companies: [], fields, levels: [], modes: [], maxAgeDays: 0, minFit: 0,
+  search: '', companies: [], fields, levels: [], modes: [], types: [], maxAgeDays: 0, minFit: 0,
   maxYears: null, needText: false, maxKm, hideApplied: false,
   flexibleAnywhere: false,
 })
@@ -178,6 +179,7 @@ export function passesFilters(job: Job, filters: Filters, now = Date.now()) {
     (!filters.fields.length || filters.fields.includes(job.field)) &&
     (!filters.levels.length || filters.levels.includes(levelLabel(job))) &&
     (!filters.modes.length || filters.modes.includes(modeLabel(job))) &&
+    (!filters.types.length || filters.types.includes(job.job_type)) &&
     (!filters.maxAgeDays || ageInDays(job, now) <= filters.maxAgeDays) &&
     (!filters.needText || job.has_text) &&
     (filters.maxKm >= ANY_DISTANCE || (filters.flexibleAnywhere && isFlexible(job)) ||

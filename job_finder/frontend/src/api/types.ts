@@ -52,6 +52,7 @@ export type Job = {
   apply_url: string
   source: string // where the posting text came from: "Comeet", "Workday"...
   work_mode: string // stated by the company's site, "" if not
+  job_type: string // "full-time", "part-time", "freelance", "student" or "not stated"
   via: string // the job site it was found on, credited in the panel ("Jobicy"); "" if none
   fit: Fit | null
   applied: string | null // the date you marked it, or null

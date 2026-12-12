@@ -19,6 +19,14 @@ const WORK_MODES = [
   { value: 'remote', label: 'Remote' }, { value: 'not stated', label: 'Not stated' },
 ]
 
+// The job types, as the posting states them (jobs.job_type in Python). A job
+// whose text hasn't been read yet is "Not stated".
+const JOB_TYPES = [
+  { value: 'full-time', label: 'Full-time' }, { value: 'part-time', label: 'Part-time' },
+  { value: 'freelance', label: 'Freelance / contract' }, { value: 'student', label: 'Student / intern' },
+  { value: 'not stated', label: 'Not stated' },
+]
+
 const AGES = [
   { days: 0, label: 'Posted: any time' },
   { days: 3, label: 'Last 3 days' },
@@ -73,6 +81,8 @@ export function FilterBar({ jobs, filters, onChange, onReset }: Props) {
             so a choice never disappears from the list. */}
         <MultiSelect label="Work mode" options={WORK_MODES}
           selected={filters.modes} onChange={(modes) => set({ modes })} />
+        <MultiSelect label="Job type" options={JOB_TYPES}
+          selected={filters.types} onChange={(types) => set({ types })} />
 
         <Dropdown value={filters.maxAgeDays} active={filters.maxAgeDays > 0} label="Posted"
           options={AGES.map(({ days, label }) => ({ value: days, label }))}
