@@ -125,10 +125,10 @@ export function FilterBar({ jobs, filters, onChange, onReset }: Props) {
             onChange={(years) => set({ maxYears: years === '' ? null : Number(years) })} />
 
           {filters.maxKm < ANY_DISTANCE && (
-            <label className="check" title="Hybrid and remote jobs further away: you don't travel there every day">
+            <label className="check" title="Hybrid jobs further away: you go in only some days. Remote jobs always show, whatever the distance">
               <input type="checkbox" checked={filters.flexibleAnywhere}
                 onChange={(event) => set({ flexibleAnywhere: event.target.checked })} />
-              + hybrid/remote anywhere
+              + hybrid anywhere
             </label>
           )}
 

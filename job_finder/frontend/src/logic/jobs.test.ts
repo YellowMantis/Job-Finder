@@ -181,13 +181,20 @@ describe('fit, years and distance filters', () => {
     expect(passesFilters(scored(70, 5), filters)).toBe(false)
   })
 
-  it('can keep hybrid and remote jobs beyond the distance', () => {
+  it('can keep hybrid jobs beyond the distance', () => {
     const far = { ...noFilters, maxKm: 50 }
     const hybrid = job({ distance_km: 120, work_mode: 'hybrid' })
     expect(passesFilters(hybrid, far)).toBe(false)
     expect(passesFilters(hybrid, { ...far, flexibleAnywhere: true })).toBe(true)
     expect(passesFilters(job({ distance_km: 120, work_mode: 'on-site' }),
       { ...far, flexibleAnywhere: true })).toBe(false)
+  })
+
+  it('always keeps remote jobs, whatever the distance', () => {
+    const near = { ...noFilters, maxKm: 20 }
+    expect(passesFilters(job({ distance_km: null, work_mode: 'remote' }), near)).toBe(true) // abroad
+    expect(passesFilters(job({ distance_km: 120, work_mode: 'remote' }), near)).toBe(true)
+    expect(passesFilters(job({ distance_km: null, work_mode: '' }), near)).toBe(false) // place unknown
   })
 })
 

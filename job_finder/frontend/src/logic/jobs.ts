@@ -59,8 +59,13 @@ export const fitClass = (score: number) => (score >= 60 ? 'high' : score >= 40 ?
 export const yearsText = (job: Job) =>
   job.years === null ? '?' : job.years === 0 ? '0' : `${job.years}+`
 
-// Hybrid or remote: you don't travel there every day.
-const isFlexible = (job: Job) => ['hybrid', 'remote'].includes(modeLabel(job))
+// Remote jobs pass the distance filter whatever their distance: there is no
+// commute (and a remote job abroad has no distance at all). Hybrid jobs pass
+// it when you tick "+ hybrid anywhere": you go in only some days.
+const passesDistance = (job: Job, filters: Filters) =>
+  filters.maxKm >= ANY_DISTANCE || modeLabel(job) === 'remote' ||
+  (filters.flexibleAnywhere && modeLabel(job) === 'hybrid') ||
+  (job.distance_km !== null && job.distance_km <= filters.maxKm)
 
 export const distanceText = (job: Job) =>
   job.distance_km === null ? '–' : `${job.distance_km} km`
@@ -129,7 +134,7 @@ export type Filters = {
   needText: boolean
   maxKm: number // ANY_DISTANCE means no limit
   hideApplied: boolean
-  flexibleAnywhere: boolean // hybrid and remote jobs pass whatever their distance
+  flexibleAnywhere: boolean // hybrid jobs pass whatever their distance (remote ones always do)
 }
 
 // The Fit filter's "scored only": every job with a score, whatever it is (0% too).
@@ -182,8 +187,7 @@ export function passesFilters(job: Job, filters: Filters, now = Date.now()) {
     (!filters.types.length || filters.types.includes(job.job_type)) &&
     (!filters.maxAgeDays || ageInDays(job, now) <= filters.maxAgeDays) &&
     (!filters.needText || job.has_text) &&
-    (filters.maxKm >= ANY_DISTANCE || (filters.flexibleAnywhere && isFlexible(job)) ||
-      (job.distance_km !== null && job.distance_km <= filters.maxKm))
+    passesDistance(job, filters)
   )
 }
 
