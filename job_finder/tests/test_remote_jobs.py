@@ -8,7 +8,7 @@ import pytest
 
 import pipeline
 import snapshot
-from remote_jobs import jobicy_pairs, place_text
+from remote_jobs import jobicy_pairs, other_countries_only, place_text
 
 
 def feed_job(**changes):
@@ -22,7 +22,8 @@ def feed_job(**changes):
 @pytest.mark.parametrize("geo, shown", [
     ("EMEA", "Remote (EMEA)"),
     ("EMEA,  LATAM,  Canada,  USA", "Remote (EMEA, LATAM, Canada, USA)"),
-    ("Argentina, Austria, Belgium, Israel, Japan", "Remote (5 countries)"),
+    ("Argentina, Austria, Belgium, Israel, Japan", "Remote (5 countries, incl. Israel)"),
+    ("APAC,  EMEA,  LATAM,  Canada,  USA", "Remote (EMEA and 4 more)"),
     ("", "Remote"),
 ])
 def test_the_place_says_where_a_remote_job_is_open(geo, shown):
@@ -123,3 +124,34 @@ def test_a_remote_job_shows_no_distance_and_its_credit(tmp_path, monkeypatch):
     [(_, posting)] = jobicy_pairs([feed_job(jobType=["Contract"])])
     monkeypatch.setattr(pipeline, "POSTINGS_PATH", save("postings.json", {job["url"]: posting}))
     assert pipeline.jobs_for_display()[0]["job_type"] == "freelance"
+
+
+@pytest.mark.parametrize("text", [
+    "- Location: Remote \u2013 UK, EU, or the Americas (Must be legally authorized to work in your country of residence)",
+    "You must be based in Germany or the Netherlands.",
+    "Candidates must have the right to work in the UK.",
+    "This role is only open to candidates located in Poland, Romania or Bulgaria.",
+])
+def test_a_text_that_limits_the_job_to_other_countries_is_found(text):
+    assert other_countries_only("We build great things.\n" + text) is not None
+
+
+@pytest.mark.parametrize("text", [
+    # It shuts countries out: Israel is fine.
+    "Please note that we are unable to consider applications from candidates based in France, Italy, or Germany for this role.",
+    # Israel, or a region holding it, is allowed too.
+    "You must be based in the UK, Germany or Israel.",
+    "You must be located in EMEA.",
+    # Working hours, not where you live.
+    "You must be able to work within CET hours, like our team in Germany.",
+    # About the company, not a requirement.
+    "Our team is based in London and Berlin.",
+    "Join us!",
+])
+def test_a_text_that_doesnt_limit_the_job_keeps_it(text):
+    assert other_countries_only(text) is None
+
+
+def test_a_job_limited_to_other_countries_is_left_out():
+    pairs = jobicy_pairs([feed_job(jobDescription="<p>You must be based in Spain or Portugal.</p>")])
+    assert pairs == []
