@@ -1,6 +1,6 @@
 # Privacy policy: Veri – IL Tech Jobs
 
-*Last updated: 20 November 2026*
+*Last updated: 15 December 2026*
 
 Veri (formerly Job Finder) is a free, open-source desktop app that helps you find tech jobs in
 Israel that fit your CV. This page explains what the app does with your information.
@@ -43,7 +43,10 @@ The app downloads public job listings:
 - from this project's GitHub page, where a shared copy of the listings is updated every few
   hours;
 - from the public careers pages and job boards of the companies themselves (such as Greenhouse,
-  Lever, Ashby, SmartRecruiters, Comeet and Workday).
+  Lever, Ashby, SmartRecruiters, Comeet and Workday);
+- from Jobicy (jobicy.com), a remote-jobs site, for remote jobs open to people in Israel. Its
+  jobs normally come inside the shared copy from GitHub; the app asks Jobicy itself only when
+  that copy can't be downloaded.
 
 These requests contain nothing about you. As with visiting any website, those sites can see your
 computer's internet address.
